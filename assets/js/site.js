@@ -26,6 +26,10 @@
                 lenis.raf(time * 1000);
             });
             window.gsap.ticker.lagSmoothing(0);
+
+            window.addEventListener("load", function () {
+                window.ScrollTrigger.refresh();
+            });
         }
 
         function scrollToKontakt(e) {
@@ -70,7 +74,8 @@
                                 trigger: box,
                                 start: "clamp(top 95%)",
                                 end: "clamp(bottom 60%)",
-                                scrub: true
+                                scrub: true,
+                                invalidateOnRefresh: true
                             }
                         }
                     );
