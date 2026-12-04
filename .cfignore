@@ -1,0 +1,8 @@
+pdfs/
+.env
+server.py
+routes.json
+__pycache__/
+*.py[cod]
+.git/
+node_modules/
