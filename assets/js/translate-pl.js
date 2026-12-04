@@ -370,7 +370,7 @@
           form.addEventListener("change", updateBtnState);
           form.addEventListener(
             "submit",
-            (e) => {
+            async (e) => {
               e.preventDefault();
               e.stopImmediatePropagation();
               if (!form.checkValidity()) {
@@ -384,27 +384,49 @@
                 project: form.querySelector('[name="project"]')?.value.trim() || "",
                 projectUrl: form.querySelector('[name="project-url"]')?.value.trim() || "",
               };
-              fetch("/api/contact", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(data),
-              }).catch(() => {});
 
               isApplying = true;
               try {
-                form.reset();
-                const valEl = document.getElementById("project-interest-value");
-                const sel = document.getElementById("home-project-interest");
-                const trig = document.querySelector(".project-interest-trigger");
-                if (valEl) {
-                  valEl.removeAttribute("data-user-selected");
-                  if (sel && sel.options[0]) valEl.textContent = sel.options[0].textContent.trim();
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Wysyłanie...";
+              } finally {
+                isApplying = false;
+              }
+
+              let ok = false;
+              try {
+                const res = await fetch("/api/contact", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(data),
+                });
+                const payload = await res.json().catch(() => ({}));
+                ok = Boolean(res.ok && payload.ok);
+              } catch (_) {
+                ok = false;
+              }
+
+              isApplying = true;
+              try {
+                if (ok) {
+                  form.reset();
+                  const valEl = document.getElementById("project-interest-value");
+                  const sel = document.getElementById("home-project-interest");
+                  const trig = document.querySelector(".project-interest-trigger");
+                  if (valEl) {
+                    valEl.removeAttribute("data-user-selected");
+                    if (sel && sel.options[0]) valEl.textContent = sel.options[0].textContent.trim();
+                  }
+                  if (trig) trig.setAttribute("data-placeholder", "true");
+                  submitBtn.setAttribute("data-sent", "true");
+                  submitBtn.disabled = false;
+                  submitBtn.removeAttribute("disabled");
+                  submitBtn.textContent = "Wiadomość została wysłana";
+                } else {
+                  submitBtn.disabled = false;
+                  submitBtn.removeAttribute("disabled");
+                  submitBtn.textContent = "Spróbuj ponownie";
                 }
-                if (trig) trig.setAttribute("data-placeholder", "true");
-                submitBtn.setAttribute("data-sent", "true");
-                submitBtn.disabled = false;
-                submitBtn.removeAttribute("disabled");
-                submitBtn.textContent = "Wiadomość została wysłana";
               } finally {
                 isApplying = false;
               }
@@ -486,12 +508,16 @@
         if (!link) return;
         const href = link.getAttribute("href");
         if (!href) return;
-        if (href === "#kontakt" || (href === "/#kontakt" && (window.location.pathname === "/" || window.location.pathname === "/index"))) {
+        if (href === "#kontakt" || href === "/#kontakt") {
           if (scrollToKontakt(false)) {
             e.preventDefault();
             e.stopImmediatePropagation();
+            const nameInput = document.querySelector('#contact-us [name="name"], form.form [name="name"]');
+            if (nameInput) {
+              setTimeout(() => nameInput.focus({ preventScroll: true }), 450);
+            }
             if (window.location.hash !== "#kontakt") {
-              history.replaceState(null, "", "/#kontakt");
+              history.replaceState(null, "", window.location.pathname + "#kontakt");
             }
             return;
           }
