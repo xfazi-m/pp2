@@ -128,14 +128,14 @@ export async function onRequestPost({ request, env }) {
 
     await Promise.all([
       sendBrevoEmail(apiKey, {
-        sender: { name: "xfazi.pl", email: "kontakt@xfazi.pl" },
+        sender: { name: "xfazi.pl", email: "xfazi.pl@gmail.com" },
         replyTo: { name: "Franciszek Minor (xfazi.pl)", email: "xfazi.pl@gmail.com" },
         to: [{ email, name }],
         subject: "Otrzymałem Twoją wiadomość - xfazi.pl",
         htmlContent: buildClientEmailHtml({ name }),
       }),
       sendBrevoEmail(apiKey, {
-        sender: { name: "xfazi.pl Formularz", email: "kontakt@xfazi.pl" },
+        sender: { name: "xfazi.pl Formularz", email: "xfazi.pl@gmail.com" },
         replyTo: { name, email },
         to: [{ email: "xfazi.pl@gmail.com", name: "Franciszek Minor" }],
         subject: `Nowe zapytanie ze strony xfazi.pl - ${name}`,

@@ -249,7 +249,7 @@ class LocalCloneHandler(http.server.SimpleHTTPRequestHandler):
             res_client = _send_brevo_email(
                 api_key,
                 {
-                    "sender": {"name": "xfazi.pl", "email": "kontakt@xfazi.pl"},
+                    "sender": {"name": "xfazi.pl", "email": "xfazi.pl@gmail.com"},
                     "replyTo": {"name": "Franciszek Minor (xfazi.pl)", "email": "xfazi.pl@gmail.com"},
                     "to": [{"email": email, "name": name}],
                     "subject": "Otrzymałem Twoją wiadomość - xfazi.pl",
@@ -259,7 +259,7 @@ class LocalCloneHandler(http.server.SimpleHTTPRequestHandler):
             res_owner = _send_brevo_email(
                 api_key,
                 {
-                    "sender": {"name": "xfazi.pl Formularz", "email": "kontakt@xfazi.pl"},
+                    "sender": {"name": "xfazi.pl Formularz", "email": "xfazi.pl@gmail.com"},
                     "replyTo": {"name": name, "email": email},
                     "to": [{"email": "xfazi.pl@gmail.com", "name": "Franciszek Minor"}],
                     "subject": f"Nowe zapytanie ze strony xfazi.pl - {name}",
