@@ -7,7 +7,7 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function buildClientEmailHtml({ name }) {
+function buildClientEmailHtml({ name, logoUrl }) {
   const firstName = escapeHtml((name || "").trim().split(/\s+/)[0] || "Cześć");
   return `<!DOCTYPE html>
 <html lang="pl">
@@ -16,10 +16,10 @@ function buildClientEmailHtml({ name }) {
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;margin:0 auto;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:16px;">
     <tr>
       <td style="padding:36px 32px;">
-        <img src="https://xfazi.pl/assets/images/xfazi-logo.png" alt="xfazi.pl" style="display:block;height:28px;width:auto;margin:0 0 28px 0;">
+        <img src="${escapeHtml(logoUrl)}" alt="xfazi.pl" style="display:block;height:28px;width:auto;margin:0 0 28px 0;">
         <h1 style="margin:0 0 14px 0;font-size:22px;line-height:1.3;font-weight:600;color:#18181b;">Otrzymałem Twoją wiadomość</h1>
         <p style="margin:0 0 14px 0;font-size:15px;line-height:1.6;color:#3f3f46;">Cześć ${firstName},</p>
-        <p style="margin:0 0 14px 0;font-size:15px;line-height:1.6;color:#3f3f46;">Właśnie otrzymałem Twój mail wysłany przez formularz na stronie <strong>xfazi.pl</strong>. Odpowiem najszybciej jak będę mógł.</p>
+        <p style="margin:0 0 14px 0;font-size:15px;line-height:1.6;color:#3f3f46;">Dziękuję za kontakt przez formularz na stronie xfazi.pl. Właśnie otrzymałem Twoją wiadomość i odpowiem najszybciej jak będę mógł.</p>
         <p style="margin:0 0 26px 0;font-size:15px;line-height:1.6;color:#3f3f46;">Odpowiedź otrzymasz z mojego oficjalnego adresu e-mail: <a href="mailto:xfazi.pl@gmail.com" style="color:#18181b;font-weight:600;text-decoration:underline;">xfazi.pl@gmail.com</a>.</p>
         <div style="border-top:1px solid #f4f4f5;padding-top:18px;font-size:13px;line-height:1.5;color:#71717a;">
           xfazi.pl &middot; Franciszek Minor
@@ -31,7 +31,12 @@ function buildClientEmailHtml({ name }) {
 </html>`;
 }
 
-function buildOwnerEmailHtml({ name, email, interest, project, projectUrl }) {
+function buildClientEmailText({ name }) {
+  const firstName = (name || "").trim().split(/\s+/)[0] || "Cześć";
+  return `Cześć ${firstName},\n\nDziękuję za kontakt przez formularz na stronie xfazi.pl. Właśnie otrzymałem Twoją wiadomość i odpowiem najszybciej jak będę mógł.\n\nOdpowiedź otrzymasz z mojego oficjalnego adresu e-mail: xfazi.pl@gmail.com.\n\nxfazi.pl - Franciszek Minor`;
+}
+
+function buildOwnerEmailHtml({ name, email, interest, project, projectUrl, logoUrl }) {
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
   const safeInterest = escapeHtml(interest || "Nie określono");
@@ -49,7 +54,7 @@ function buildOwnerEmailHtml({ name, email, interest, project, projectUrl }) {
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:16px;">
     <tr>
       <td style="padding:36px 32px;">
-        <img src="https://xfazi.pl/assets/images/xfazi-logo.png" alt="xfazi.pl" style="display:block;height:28px;width:auto;margin:0 0 24px 0;">
+        <img src="${escapeHtml(logoUrl)}" alt="xfazi.pl" style="display:block;height:28px;width:auto;margin:0 0 24px 0;">
         <h1 style="margin:0 0 8px 0;font-size:20px;line-height:1.3;font-weight:600;color:#18181b;">Nowe zapytanie z formularza</h1>
         <p style="margin:0 0 24px 0;font-size:14px;line-height:1.5;color:#71717a;">Ktoś przesłał wiadomość na xfazi.pl. Możesz odpowiedzieć bezpośrednio na ten mail.</p>
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;line-height:1.55;">
@@ -79,6 +84,10 @@ function buildOwnerEmailHtml({ name, email, interest, project, projectUrl }) {
   </table>
 </body>
 </html>`;
+}
+
+function buildOwnerEmailText({ name, email, interest, project, projectUrl }) {
+  return `Nowe zapytanie ze strony xfazi.pl\n\nImię i nazwisko: ${name}\nE-mail: ${email}\nCzego szukasz: ${interest || "Nie określono"}\nOpowiedz mi o swoim projekcie:\n${project}\nLink do projektu lub prototypu: ${projectUrl || "Brak"}`;
 }
 
 async function sendBrevoEmail(apiKey, payload) {
@@ -126,20 +135,25 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    const senderEmail = (env.BREVO_SENDER_EMAIL || "xfazi.pl@gmail.com").trim();
+    const logoUrl = `${new URL(request.url).origin}/assets/images/xfazi-logo.png`;
+
     await Promise.all([
       sendBrevoEmail(apiKey, {
-        sender: { name: "xfazi.pl", email: "xfazi.pl@gmail.com" },
+        sender: { name: "xfazi.pl", email: senderEmail },
         replyTo: { name: "Franciszek Minor (xfazi.pl)", email: "xfazi.pl@gmail.com" },
         to: [{ email, name }],
         subject: "Otrzymałem Twoją wiadomość - xfazi.pl",
-        htmlContent: buildClientEmailHtml({ name }),
+        htmlContent: buildClientEmailHtml({ name, logoUrl }),
+        textContent: buildClientEmailText({ name }),
       }),
       sendBrevoEmail(apiKey, {
-        sender: { name: "xfazi.pl Formularz", email: "xfazi.pl@gmail.com" },
+        sender: { name: "xfazi.pl Formularz", email: senderEmail },
         replyTo: { name, email },
         to: [{ email: "xfazi.pl@gmail.com", name: "Franciszek Minor" }],
         subject: `Nowe zapytanie ze strony xfazi.pl - ${name}`,
-        htmlContent: buildOwnerEmailHtml({ name, email, interest, project, projectUrl }),
+        htmlContent: buildOwnerEmailHtml({ name, email, interest, project, projectUrl, logoUrl }),
+        textContent: buildOwnerEmailText({ name, email, interest, project, projectUrl }),
       }),
     ]);
 

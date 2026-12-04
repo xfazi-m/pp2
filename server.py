@@ -254,6 +254,7 @@ class LocalCloneHandler(http.server.SimpleHTTPRequestHandler):
                     "to": [{"email": email, "name": name}],
                     "subject": "Otrzymałem Twoją wiadomość - xfazi.pl",
                     "htmlContent": _build_client_email_html(name),
+                    "textContent": f"Cześć {(name or '').split()[0] if name else ''},\n\nDziękuję za kontakt przez formularz na stronie xfazi.pl. Właśnie otrzymałem Twoją wiadomość i odpowiem najszybciej jak będę mógł.\n\nOdpowiedź otrzymasz z mojego oficjalnego adresu e-mail: xfazi.pl@gmail.com.\n\nxfazi.pl - Franciszek Minor",
                 },
             )
             res_owner = _send_brevo_email(
@@ -264,6 +265,7 @@ class LocalCloneHandler(http.server.SimpleHTTPRequestHandler):
                     "to": [{"email": "xfazi.pl@gmail.com", "name": "Franciszek Minor"}],
                     "subject": f"Nowe zapytanie ze strony xfazi.pl - {name}",
                     "htmlContent": _build_owner_email_html(name, email, interest, project, project_url),
+                    "textContent": f"Nowe zapytanie ze strony xfazi.pl\n\nImię i nazwisko: {name}\nE-mail: {email}\nCzego szukasz: {interest}\nOpowiedz mi o swoim projekcie:\n{project}\nLink do projektu lub prototypu: {project_url or 'Brak'}",
                 },
             )
             return self._send_json(200, {"ok": True, "client": res_client, "owner": res_owner})
