@@ -135,7 +135,7 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    const senderEmail = (env.BREVO_SENDER_EMAIL || "xfazi.pl@gmail.com").trim();
+    const senderEmail = (env.BREVO_SENDER_EMAIL || "kontakt@xfazi.pl").trim();
     const logoUrl = `${new URL(request.url).origin}/assets/images/xfazi-logo.png`;
 
     await Promise.all([
