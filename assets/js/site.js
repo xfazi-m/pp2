@@ -60,20 +60,17 @@
 
             mm.add("(min-width: 480px)", function () {
                 document.querySelectorAll(".cover-description-video-box").forEach(function (box) {
-                    var target = box.querySelector(".cover-description-video");
-                    if (!target) return;
-
                     window.gsap.fromTo(
-                        target,
+                        box,
                         { width: "50%" },
                         {
                             width: "100%",
                             ease: "none",
                             scrollTrigger: {
                                 trigger: box,
-                                start: "top bottom",
-                                end: "top 15%",
-                                scrub: 1
+                                start: "clamp(top 95%)",
+                                end: "clamp(bottom 60%)",
+                                scrub: true
                             }
                         }
                     );
@@ -83,17 +80,17 @@
             var animatedCards = Array.prototype.slice.call(document.querySelectorAll("[data-default-animation]"));
             if (animatedCards.length) {
                 animatedCards.forEach(function (el) {
-                    window.gsap.set(el, { y: 60, opacity: 0 });
+                    window.gsap.set(el, { y: 100, opacity: 0 });
                 });
 
                 window.ScrollTrigger.batch(animatedCards, {
-                    start: "top 92%",
+                    start: "top 90%",
                     once: true,
                     onEnter: function (batch) {
                         window.gsap.to(batch, {
                             y: 0,
                             opacity: 1,
-                            duration: 0.85,
+                            duration: 1,
                             ease: "power2.out",
                             stagger: 0.1,
                             overwrite: true
@@ -105,35 +102,56 @@
             document.querySelectorAll("[data-heading-animation]").forEach(function (el) {
                 window.gsap.fromTo(
                     el,
-                    { y: 36, opacity: 0 },
+                    { y: 40, opacity: 0 },
                     {
                         y: 0,
                         opacity: 1,
-                        duration: 0.85,
-                        ease: "power2.out",
+                        duration: 0.9,
+                        ease: "power3.out",
                         scrollTrigger: {
                             trigger: el,
-                            start: "top 92%",
+                            start: "top 90%",
                             once: true
                         }
                     }
                 );
             });
 
-            document.querySelectorAll("#audience .about-item, #process .offer-card").forEach(function (item) {
-                var icon = item.querySelector("img");
-                if (!icon) return;
+            if (window.matchMedia("(hover: hover)").matches) {
+                document.querySelectorAll("#audience .about-item, #process .offer-card").forEach(function (item) {
+                    var icon = item.querySelector(".about-item-icon, img");
+                    var offerSection = item.closest(".offer-section");
+                    var line = offerSection ? offerSection.querySelector(".line") : null;
+                    if (!icon && !line) return;
 
-                item.addEventListener("pointerenter", function (e) {
-                    if (e.pointerType === "touch") return;
-                    window.gsap.killTweensOf(icon);
-                    window.gsap.fromTo(
-                        icon,
-                        { rotation: 0 },
-                        { rotation: 360, duration: 0.8, ease: "power2.out" }
-                    );
+                    var spinTween = icon
+                        ? window.gsap.to(icon, {
+                              rotation: 360,
+                              transformOrigin: "50% 50%",
+                              force3D: false,
+                              duration: 0.8,
+                              ease: "power2.inOut",
+                              paused: true
+                          })
+                        : null;
+
+                    item.addEventListener("pointerenter", function (e) {
+                        if (e.pointerType === "touch") return;
+                        if (spinTween && !spinTween.isActive()) {
+                            spinTween.restart();
+                        }
+                        if (line) {
+                            window.gsap.to(line, {
+                                x: item.offsetLeft,
+                                width: item.clientWidth,
+                                duration: 1.5,
+                                ease: "power4.out",
+                                overwrite: true
+                            });
+                        }
+                    });
                 });
-            });
+            }
         }
 
         if (window.Swiper) {
