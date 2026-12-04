@@ -89,6 +89,10 @@
       }
     }
 
+    if (liveEl.tagName === "VIDEO" && !savedEl.hasAttribute("poster") && liveEl.hasAttribute("poster")) {
+      liveEl.removeAttribute("poster");
+    }
+
     if (
       savedEl.classList &&
       (savedEl.classList.contains("home-work-image") || savedEl.classList.contains("portfolio-card-image-box"))
@@ -552,6 +556,19 @@
       document.documentElement.lang = "pl";
       if (savedDoc.title && document.title !== savedDoc.title) {
         document.title = savedDoc.title;
+      }
+      if (savedDoc.head) {
+        const sDesc = savedDoc.head.querySelector('meta[name="description"]');
+        const lDesc = document.head.querySelector('meta[name="description"]');
+        if (sDesc && lDesc && lDesc.content !== sDesc.content) lDesc.content = sDesc.content;
+        const sCan = savedDoc.head.querySelector('link[rel="canonical"]');
+        const lCan = document.head.querySelector('link[rel="canonical"]');
+        if (sCan && lCan && lCan.href !== sCan.href) lCan.href = sCan.href;
+        savedDoc.head.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"]').forEach((sm) => {
+          const attr = sm.hasAttribute("property") ? "property" : "name";
+          const lm = document.head.querySelector(`meta[${attr}="${sm.getAttribute(attr)}"]`);
+          if (lm && lm.content !== sm.content) lm.content = sm.content;
+        });
       }
       initLinkOverrides();
       syncNodes(savedDoc.body, document.body);
