@@ -1,207 +1,403 @@
-document.addEventListener("DOMContentLoaded", () => {
-  if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
-    gsap.registerPlugin(ScrollTrigger);
+(function () {
+    "use strict";
 
-    if (typeof Lenis !== "undefined") {
-      const lenis = new Lenis({
-        duration: 1.15,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
-      });
-      lenis.on("scroll", ScrollTrigger.update);
-      gsap.ticker.add((time) => {
-        lenis.raf(time * 1000);
-      });
-      gsap.ticker.lagSmoothing(0);
-    }
-
-    const videoBox = document.querySelector(".cover-description-video-box");
-    if (videoBox) {
-      gsap.fromTo(
-        videoBox,
-        { width: "78%" },
-        {
-          width: "100%",
-          ease: "none",
-          scrollTrigger: {
-            trigger: videoBox,
-            start: "top 85%",
-            end: "top 25%",
-            scrub: true,
-          },
+    function ready(fn) {
+        if (document.readyState !== "loading") {
+            fn();
+        } else {
+            document.addEventListener("DOMContentLoaded", fn);
         }
-      );
     }
 
-    const revealSelectors = [
-      ".about-item",
-      ".home-work-item",
-      ".price-card",
-      ".work-item",
-      ".blog-card",
-      ".case-item",
-      ".dropdown.w-dropdown",
-    ];
-    revealSelectors.forEach((sel) => {
-      const els = document.querySelectorAll(sel);
-      els.forEach((el, idx) => {
-        gsap.fromTo(
-          el,
-          { opacity: 0, y: 48 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.7,
-            delay: (idx % 3) * 0.08,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 90%",
-              once: true,
-            },
-          }
-        );
-      });
-    });
+    ready(function () {
+        var lenis = null;
 
-    document.querySelectorAll("h1, h2").forEach((heading) => {
-      gsap.fromTo(
-        heading,
-        { opacity: 0, y: 28 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.65,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: heading,
-            start: "top 92%",
-            once: true,
-          },
+        if (window.Lenis && window.gsap && window.ScrollTrigger) {
+            window.gsap.registerPlugin(window.ScrollTrigger);
+
+            lenis = new window.Lenis({
+                lerp: 0.08,
+                smoothWheel: true
+            });
+
+            lenis.on("scroll", window.ScrollTrigger.update);
+
+            window.gsap.ticker.add(function (time) {
+                lenis.raf(time * 1000);
+            });
+            window.gsap.ticker.lagSmoothing(0);
         }
-      );
-    });
-  }
 
-  if (typeof Swiper !== "undefined" && document.querySelector(".blog-swiper")) {
-    new Swiper(".blog-swiper", {
-      slidesPerView: 1,
-      spaceBetween: 24,
-      navigation: {
-        prevEl: ".blog-swiper-previous-arrow",
-        nextEl: ".blog-swiper-next-arrow",
-      },
-      breakpoints: {
-        768: { slidesPerView: 2, spaceBetween: 24 },
-        1024: { slidesPerView: 3, spaceBetween: 32 },
-      },
-    });
-  }
+        function scrollToKontakt(e) {
+            var target = document.getElementById("contact-us") || document.getElementById("kontakt");
+            if (!target) {
+                return;
+            }
+            if (e) {
+                e.preventDefault();
+            }
+            if (lenis) {
+                lenis.scrollTo(target, { offset: -80, duration: 1.0 });
+            } else {
+                target.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+            var nameInput = target.querySelector('input[name="name"]');
+            if (nameInput) {
+                setTimeout(function () {
+                    nameInput.focus({ preventScroll: true });
+                }, 650);
+            }
+        }
 
-  document.querySelectorAll(".w-dropdown-toggle").forEach((toggle) => {
-    toggle.addEventListener("click", () => {
-      const dropdown = toggle.closest(".w-dropdown");
-      const list = dropdown ? dropdown.querySelector(".w-dropdown-list") : null;
-      if (!list) return;
-      const isOpen = list.classList.contains("w--open");
-      toggle.classList.toggle("w--open", !isOpen);
-      list.classList.toggle("w--open", !isOpen);
-      toggle.setAttribute("aria-expanded", String(!isOpen));
-    });
-  });
+        if (window.location.hash === "#kontakt" || window.location.hash === "#contact-us") {
+            setTimeout(function () {
+                scrollToKontakt(null);
+            }, 250);
+        }
 
-  const trigger = document.querySelector(".project-interest-trigger");
-  const menu = document.querySelector(".project-interest-menu");
-  const valueLabel = document.getElementById("project-interest-value");
-  const nativeSelect = document.getElementById("home-project-interest");
+        if (window.gsap && window.ScrollTrigger) {
+            var mm = window.gsap.matchMedia();
 
-  function selectInterestOption(idx) {
-    if (!menu || !trigger) return;
-    const options = menu.querySelectorAll(".project-interest-option");
-    const option = options[idx];
-    if (!option) return;
-    if (valueLabel) valueLabel.textContent = option.textContent.trim();
-    trigger.setAttribute("data-placeholder", idx === 0 ? "true" : "false");
-    options.forEach((opt, i) => {
-      opt.setAttribute("aria-selected", String(i === idx));
-      opt.setAttribute("data-active", String(i === idx));
-    });
-    if (nativeSelect && nativeSelect.options[idx]) {
-      nativeSelect.selectedIndex = idx;
-    }
-  }
+            mm.add("(min-width: 480px)", function () {
+                document.querySelectorAll(".cover-description-video-box").forEach(function (box) {
+                    var target = box.querySelector(".cover-description-video");
+                    if (!target) return;
 
-  if (trigger && menu) {
-    trigger.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const willOpen = menu.hidden;
-      menu.hidden = !willOpen;
-      trigger.setAttribute("aria-expanded", String(willOpen));
-    });
+                    window.gsap.fromTo(
+                        target,
+                        { width: "50%" },
+                        {
+                            width: "100%",
+                            ease: "none",
+                            scrollTrigger: {
+                                trigger: box,
+                                start: "top bottom",
+                                end: "top 15%",
+                                scrub: 1
+                            }
+                        }
+                    );
+                });
+            });
 
-    menu.querySelectorAll(".project-interest-option").forEach((option, idx) => {
-      option.addEventListener("click", () => {
-        selectInterestOption(idx);
-        menu.hidden = true;
-        trigger.setAttribute("aria-expanded", "false");
-      });
-    });
+            var animatedCards = Array.prototype.slice.call(document.querySelectorAll("[data-default-animation]"));
+            if (animatedCards.length) {
+                animatedCards.forEach(function (el) {
+                    window.gsap.set(el, { y: 60, opacity: 0 });
+                });
 
-    document.addEventListener("click", (e) => {
-      if (!menu.hidden && !menu.contains(e.target) && !trigger.contains(e.target)) {
-        menu.hidden = true;
-        trigger.setAttribute("aria-expanded", "false");
-      }
-    });
-  }
+                window.ScrollTrigger.batch(animatedCards, {
+                    start: "top 92%",
+                    once: true,
+                    onEnter: function (batch) {
+                        window.gsap.to(batch, {
+                            y: 0,
+                            opacity: 1,
+                            duration: 0.85,
+                            ease: "power2.out",
+                            stagger: 0.1,
+                            overwrite: true
+                        });
+                    }
+                });
+            }
 
-  document.querySelectorAll("[data-project-interest]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const val = btn.getAttribute("data-project-interest");
-      if (nativeSelect) {
-        const idx = Array.from(nativeSelect.options).findIndex((o) => o.value === val);
-        if (idx >= 0) selectInterestOption(idx);
-      }
-    });
-  });
+            document.querySelectorAll("[data-heading-animation]").forEach(function (el) {
+                window.gsap.fromTo(
+                    el,
+                    { y: 36, opacity: 0 },
+                    {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.85,
+                        ease: "power2.out",
+                        scrollTrigger: {
+                            trigger: el,
+                            start: "top 92%",
+                            once: true
+                        }
+                    }
+                );
+            });
 
-  document.querySelectorAll(".w-nav-button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const nav = btn.closest(".w-nav");
-      const navMenu = nav ? nav.querySelector(".w-nav-menu") : null;
-      if (!navMenu) return;
-      const isOpen = navMenu.classList.toggle("w--open");
-      btn.classList.toggle("w--open", isOpen);
-      btn.setAttribute("aria-expanded", String(isOpen));
-    });
-  });
+            document.querySelectorAll("#audience .about-item, #process .offer-card").forEach(function (item) {
+                var icon = item.querySelector("img");
+                if (!icon) return;
 
-  document.querySelectorAll(".live-video-control").forEach((ctrl) => {
-    ctrl.addEventListener("click", () => {
-      const box = ctrl.closest(".cover-description-video-box, .w-background-video");
-      const video = box ? box.querySelector("video") : null;
-      if (!video) return;
-      if (video.paused) {
-        video.play();
-      } else {
-        video.pause();
-      }
-    });
-  });
+                item.addEventListener("pointerenter", function (e) {
+                    if (e.pointerType === "touch") return;
+                    window.gsap.killTweensOf(icon);
+                    window.gsap.fromTo(
+                        icon,
+                        { rotation: 0 },
+                        { rotation: 360, duration: 0.8, ease: "power2.out" }
+                    );
+                });
+            });
+        }
 
-  document.querySelectorAll("form").forEach((form) => {
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      let status = form.querySelector(".local-form-status");
-      if (!status) {
-        status = document.createElement("div");
-        status.className = "local-form-status";
-        status.style.cssText =
-          "margin-top:16px;padding:12px 16px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;font-size:14px;";
-        form.appendChild(status);
-      }
-      status.textContent = "Dziękujemy! Wiadomość została wysłana (tryb lokalny).";
-      form.reset();
+        if (window.Swiper) {
+            document.querySelectorAll(".swiper-testimonials").forEach(function (el) {
+                new window.Swiper(el, {
+                    slidesPerView: 1,
+                    spaceBetween: 24,
+                    loop: true,
+                    navigation: {
+                        nextEl: ".swiper-button-next",
+                        prevEl: ".swiper-button-prev"
+                    },
+                    breakpoints: {
+                        768: { slidesPerView: 2 },
+                        1024: { slidesPerView: 3 }
+                    }
+                });
+            });
+        }
+
+        document.querySelectorAll(".w-dropdown").forEach(function (dropdown) {
+            var toggle = dropdown.querySelector(".w-dropdown-toggle");
+            var list = dropdown.querySelector(".w-dropdown-list");
+            if (!toggle || !list) return;
+
+            toggle.addEventListener("click", function () {
+                var isOpen = dropdown.classList.toggle("is-open");
+                dropdown.classList.toggle("w--open", isOpen);
+                toggle.classList.toggle("w--open", isOpen);
+                list.classList.toggle("w--open", isOpen);
+                toggle.setAttribute("aria-expanded", String(isOpen));
+                if (isOpen) {
+                    list.style.display = "block";
+                    list.style.height = "auto";
+                } else {
+                    list.style.display = "";
+                    list.style.height = "";
+                }
+            });
+        });
+
+        var selectTrigger = document.getElementById("project-interest-trigger");
+        var selectOptions = document.getElementById("project-interest-options");
+        var selectLabel = document.getElementById("project-interest-label");
+        var selectInput = document.getElementById("project-interest");
+
+        if (selectTrigger && selectOptions && selectLabel && selectInput) {
+            selectTrigger.addEventListener("click", function (e) {
+                e.stopPropagation();
+                var open = selectOptions.classList.toggle("is-open");
+                selectTrigger.setAttribute("aria-expanded", String(open));
+                selectOptions.style.display = open ? "block" : "none";
+            });
+
+            selectOptions.querySelectorAll("[data-project-interest]").forEach(function (opt) {
+                opt.addEventListener("click", function () {
+                    var val = opt.getAttribute("data-project-interest") || opt.textContent.trim();
+                    selectInput.value = val;
+                    selectLabel.textContent = opt.textContent.trim();
+                    selectOptions.classList.remove("is-open");
+                    selectOptions.style.display = "none";
+                    selectTrigger.setAttribute("aria-expanded", "false");
+                });
+            });
+
+            document.addEventListener("click", function () {
+                selectOptions.classList.remove("is-open");
+                selectOptions.style.display = "none";
+                selectTrigger.setAttribute("aria-expanded", "false");
+            });
+        }
+
+        function ensureHeroSoundButton() {
+            var controls = document.querySelectorAll(".live-video-control");
+            controls.forEach(function (ctrl) {
+                var parent = ctrl.parentElement;
+                if (!parent) return;
+                if (parent.querySelector(".live-video-sound-control")) return;
+
+                var btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "live-video-sound-control";
+                btn.setAttribute("aria-label", "Włącz dźwięk");
+                btn.setAttribute("data-muted", "true");
+                btn.textContent = "Dźwięk";
+                parent.appendChild(btn);
+            });
+        }
+
+        ensureHeroSoundButton();
+
+        var navMenu = document.querySelector(".nav-menu");
+        if (navMenu && !navMenu.querySelector(".nav-link-mobile-cta")) {
+            var mobileCta = document.createElement("a");
+            mobileCta.className = "nav-link w-nav-link nav-link-mobile-cta";
+            mobileCta.href = "/#kontakt";
+            mobileCta.textContent = "Rozpocznij projekt";
+            navMenu.appendChild(mobileCta);
+        }
+
+        document.addEventListener("click", function (e) {
+            var navBtn = e.target.closest(".w-nav-button");
+            if (navBtn) {
+                e.preventDefault();
+                var nav = navBtn.closest(".w-nav") || document;
+                var menu = nav.querySelector(".nav-menu");
+                if (menu) {
+                    var isOpen = menu.classList.toggle("w--open");
+                    navBtn.classList.toggle("w--open", isOpen);
+                    navBtn.setAttribute("aria-expanded", String(isOpen));
+                }
+                return;
+            }
+
+            if (e.target.closest(".nav-menu .nav-link")) {
+                var openMenu = document.querySelector(".nav-menu.w--open");
+                var openBtn = document.querySelector(".w-nav-button.w--open");
+                if (openMenu) openMenu.classList.remove("w--open");
+                if (openBtn) {
+                    openBtn.classList.remove("w--open");
+                    openBtn.setAttribute("aria-expanded", "false");
+                }
+            } else if (!e.target.closest(".w-nav")) {
+                var outsideMenu = document.querySelector(".nav-menu.w--open");
+                var outsideBtn = document.querySelector(".w-nav-button.w--open");
+                if (outsideMenu) outsideMenu.classList.remove("w--open");
+                if (outsideBtn) {
+                    outsideBtn.classList.remove("w--open");
+                    outsideBtn.setAttribute("aria-expanded", "false");
+                }
+            }
+
+            var kontaktLink = e.target.closest('a[href="#kontakt"], a[href="/#kontakt"], a[href="#contact-us"], a[href="/#contact-us"]');
+            if (kontaktLink) {
+                var contactEl = document.getElementById("contact-us") || document.getElementById("kontakt");
+                if (contactEl) {
+                    scrollToKontakt(e);
+                    return;
+                }
+            }
+
+            var playBtn = e.target.closest(".live-video-control");
+            if (playBtn) {
+                var playWrap = playBtn.closest(".cover-description-video") || playBtn.parentElement;
+                var playVideo = playWrap ? playWrap.querySelector("video") : null;
+                if (playVideo) {
+                    if (playVideo.paused) {
+                        playVideo.play().catch(function () {});
+                        playBtn.setAttribute("data-playing", "true");
+                    } else {
+                        playVideo.pause();
+                        playBtn.setAttribute("data-playing", "false");
+                    }
+                }
+                return;
+            }
+
+            var soundBtn = e.target.closest(".live-video-sound-control");
+            if (soundBtn) {
+                var soundWrap = soundBtn.closest(".cover-description-video") || soundBtn.parentElement;
+                var soundVideo = soundWrap ? soundWrap.querySelector("video") : null;
+                if (soundVideo) {
+                    soundVideo.muted = !soundVideo.muted;
+                    if (!soundVideo.muted) {
+                        soundVideo.volume = 1;
+                        soundVideo.play().catch(function () {});
+                    }
+                    var isMuted = soundVideo.muted;
+                    soundBtn.setAttribute("data-muted", String(isMuted));
+                    soundBtn.setAttribute("aria-label", isMuted ? "Włącz dźwięk" : "Wycisz");
+                }
+                return;
+            }
+
+            var emailLink = e.target.closest('.home-contact-email a[href^="mailto:"]');
+            if (emailLink && navigator.clipboard) {
+                e.preventDefault();
+                var addr = (emailLink.getAttribute("href") || "").replace(/^mailto:/i, "").trim();
+                var origText = emailLink.textContent;
+                navigator.clipboard.writeText(addr).then(function () {
+                    emailLink.textContent = "Skopiowano adres!";
+                    setTimeout(function () {
+                        emailLink.textContent = origText;
+                    }, 2200);
+                }).catch(function () {
+                    window.location.href = "mailto:" + addr;
+                });
+                return;
+            }
+
+            if (window.innerWidth <= 767) {
+                var card = e.target.closest(".home-work-item, .portfolio-card");
+                if (card && !e.target.closest("a, button")) {
+                    var cardLink = card.querySelector('a[href^="/cases/"]');
+                    if (cardLink) {
+                        window.location.href = cardLink.getAttribute("href");
+                    }
+                }
+            }
+        });
+
+        document.querySelectorAll("form.form").forEach(function (form) {
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                var wrapper = form.closest(".form-block");
+                var done = wrapper ? wrapper.querySelector(".w-form-done") : null;
+                var fail = wrapper ? wrapper.querySelector(".w-form-fail") : null;
+                var submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+                var originalBtnText = submitBtn ? submitBtn.textContent : "";
+
+                if (done) done.style.display = "none";
+                if (fail) fail.style.display = "none";
+
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Wysyłanie...";
+                }
+
+                var formData = new FormData(form);
+                var payload = {
+                    name: String(formData.get("name") || "").trim(),
+                    email: String(formData.get("email") || "").trim(),
+                    projectInterest: String(formData.get("projectInterest") || "").trim(),
+                    message: String(formData.get("message") || "").trim()
+                };
+
+                fetch("/api/contact", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                })
+                    .then(function (res) {
+                        if (!res.ok) {
+                            throw new Error("HTTP " + res.status);
+                        }
+                        return res.json().catch(function () { return {}; });
+                    })
+                    .then(function () {
+                        form.reset();
+                        if (selectLabel) {
+                            selectLabel.textContent = "Czym jesteś zainteresowany?";
+                        }
+                        if (selectInput) {
+                            selectInput.value = "";
+                        }
+                        if (done) {
+                            done.style.display = "block";
+                        }
+                    })
+                    .catch(function () {
+                        if (fail) {
+                            fail.style.display = "block";
+                        }
+                    })
+                    .finally(function () {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = originalBtnText || "Wyślij wiadomość";
+                        }
+                    });
+            });
+        });
     });
-  });
-});
+})();
