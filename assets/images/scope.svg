@@ -1,0 +1,5 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="compass" transform="translate(5 0)">
+<path id="Vector" d="M0 12C0 8.134 3.134 5 7 5C10.866 5 14 8.134 14 12C14 15.866 10.866 19 7 19C3.134 19 0 15.866 0 12ZM8.78955 9.45742C9.24672 9.33271 9.6663 9.75226 9.54163 10.2095L8.75798 13.0827C8.66831 13.4115 8.41148 13.6683 8.08269 13.758L5.20949 14.5416C4.75226 14.6663 4.33271 14.2467 4.45742 13.7895L5.24101 10.9163C5.33068 10.5875 5.58755 10.3307 5.91633 10.241L8.78955 9.45742Z" fill-rule="evenodd" clip-rule="evenodd" fill="black" style="fill:black;fill-opacity:1;"/>
+</g>
+</svg>

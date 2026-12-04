@@ -1,0 +1,6 @@
+/_next/static/css/* /assets/css/:splat 200
+/_next/static/chunks/* /assets/js/chunks/:splat 200
+/brand/* /assets/images/:splat 200
+/webflow-visuals/* /assets/images/:splat 200
+/api/media/file/284ad1101a3daf1e65e0bd84.avif /assets/images/284ad1101a3daf1e65e0bd84.png 200
+/api/media/file/* /assets/images/:splat 200
