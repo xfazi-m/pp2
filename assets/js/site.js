@@ -198,34 +198,64 @@
             });
         });
 
-        var selectTrigger = document.getElementById("project-interest-trigger");
+        var selectTrigger = document.querySelector(".project-interest-trigger");
         var selectOptions = document.getElementById("project-interest-options");
-        var selectLabel = document.getElementById("project-interest-label");
-        var selectInput = document.getElementById("project-interest");
+        var selectLabel = document.getElementById("project-interest-value");
+        var selectInput = document.getElementById("home-project-interest");
 
-        if (selectTrigger && selectOptions && selectLabel && selectInput) {
+        function closeInterestMenu() {
+            if (!selectOptions || !selectTrigger) return;
+            selectOptions.hidden = true;
+            selectOptions.classList.remove("is-open");
+            selectTrigger.setAttribute("aria-expanded", "false");
+        }
+
+        function selectInterestByIndex(idx, labelText) {
+            if (!selectOptions || !selectTrigger || !selectLabel) return;
+            var opts = selectOptions.querySelectorAll(".project-interest-option");
+            opts.forEach(function (item, i) {
+                var active = i === idx;
+                item.setAttribute("aria-selected", String(active));
+                item.setAttribute("data-active", String(active));
+            });
+            if (selectInput && selectInput.options && selectInput.options[idx]) {
+                selectInput.selectedIndex = idx;
+                selectInput.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+            var isDefault = idx === 0;
+            selectLabel.textContent = isDefault ? "Czego szukasz? (opcjonalnie)" : labelText;
+            selectTrigger.setAttribute("data-placeholder", String(isDefault));
+        }
+
+        if (selectTrigger && selectOptions && selectLabel) {
             selectTrigger.addEventListener("click", function (e) {
+                e.preventDefault();
                 e.stopPropagation();
-                var open = selectOptions.classList.toggle("is-open");
-                selectTrigger.setAttribute("aria-expanded", String(open));
-                selectOptions.style.display = open ? "block" : "none";
+                var willOpen = selectOptions.hidden;
+                selectOptions.hidden = !willOpen;
+                selectOptions.classList.toggle("is-open", willOpen);
+                selectTrigger.setAttribute("aria-expanded", String(willOpen));
             });
 
-            selectOptions.querySelectorAll("[data-project-interest]").forEach(function (opt) {
-                opt.addEventListener("click", function () {
-                    var val = opt.getAttribute("data-project-interest") || opt.textContent.trim();
-                    selectInput.value = val;
-                    selectLabel.textContent = opt.textContent.trim();
-                    selectOptions.classList.remove("is-open");
-                    selectOptions.style.display = "none";
-                    selectTrigger.setAttribute("aria-expanded", "false");
+            selectOptions.querySelectorAll(".project-interest-option").forEach(function (opt, idx) {
+                opt.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    selectInterestByIndex(idx, opt.textContent.trim());
+                    closeInterestMenu();
                 });
             });
 
-            document.addEventListener("click", function () {
-                selectOptions.classList.remove("is-open");
-                selectOptions.style.display = "none";
-                selectTrigger.setAttribute("aria-expanded", "false");
+            document.addEventListener("click", function (e) {
+                if (!e.target.closest(".project-interest")) {
+                    closeInterestMenu();
+                }
+            });
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") {
+                    closeInterestMenu();
+                }
             });
         }
 
@@ -359,29 +389,73 @@
         });
 
         document.querySelectorAll("form.form").forEach(function (form) {
+            var submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+            var nameField = form.querySelector('input[name="name"]');
+            var emailField = form.querySelector('input[name="email"]');
+            var projectField = form.querySelector('textarea[name="project"]');
+            var actionsBox = form.querySelector(".home-contact-actions");
+            var statusBox = form.querySelector(".form-status-message");
+
+            if (!statusBox && actionsBox) {
+                statusBox = document.createElement("p");
+                statusBox.className = "caption-text form-status-message";
+                statusBox.style.display = "none";
+                statusBox.style.marginTop = "12px";
+                actionsBox.insertAdjacentElement("afterend", statusBox);
+            }
+
+            function showStatus(msg, isError) {
+                if (!statusBox) return;
+                statusBox.textContent = msg;
+                statusBox.style.color = isError ? "#f87171" : "#4ade80";
+                statusBox.style.display = "block";
+            }
+
+            function hideStatus() {
+                if (statusBox) statusBox.style.display = "none";
+            }
+
+            function updateButtonState() {
+                if (!submitBtn) return;
+                var n = nameField ? nameField.value.trim() : "";
+                var em = emailField ? emailField.value.trim() : "";
+                var pr = projectField ? projectField.value.trim() : "";
+                var emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+                submitBtn.disabled = !(n && emailValid && pr);
+            }
+
+            form.addEventListener("input", function () {
+                hideStatus();
+                updateButtonState();
+            });
+            form.addEventListener("change", function () {
+                hideStatus();
+                updateButtonState();
+            });
+            updateButtonState();
+
             form.addEventListener("submit", function (e) {
                 e.preventDefault();
+                hideStatus();
 
-                var wrapper = form.closest(".form-block");
-                var done = wrapper ? wrapper.querySelector(".w-form-done") : null;
-                var fail = wrapper ? wrapper.querySelector(".w-form-fail") : null;
-                var submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
-                var originalBtnText = submitBtn ? submitBtn.textContent : "";
-
-                if (done) done.style.display = "none";
-                if (fail) fail.style.display = "none";
-
+                var originalBtnText = submitBtn ? submitBtn.textContent : "Wyślij";
                 if (submitBtn) {
                     submitBtn.disabled = true;
                     submitBtn.textContent = "Wysyłanie...";
                 }
 
                 var formData = new FormData(form);
+                var interestVal = String(formData.get("interest") || "").trim();
+                if (!interestVal && selectLabel && selectTrigger && selectTrigger.getAttribute("data-placeholder") === "false") {
+                    interestVal = selectLabel.textContent.trim();
+                }
+
                 var payload = {
                     name: String(formData.get("name") || "").trim(),
                     email: String(formData.get("email") || "").trim(),
-                    projectInterest: String(formData.get("projectInterest") || "").trim(),
-                    message: String(formData.get("message") || "").trim()
+                    interest: interestVal,
+                    project: String(formData.get("project") || "").trim(),
+                    projectUrl: String(formData.get("project-url") || "").trim()
                 };
 
                 fetch("/api/contact", {
@@ -392,33 +466,26 @@
                     body: JSON.stringify(payload)
                 })
                     .then(function (res) {
-                        if (!res.ok) {
-                            throw new Error("HTTP " + res.status);
-                        }
-                        return res.json().catch(function () { return {}; });
+                        return res.json().catch(function () { return {}; }).then(function (data) {
+                            if (!res.ok || data.ok === false) {
+                                throw new Error(data.error || ("HTTP " + res.status));
+                            }
+                            return data;
+                        });
                     })
                     .then(function () {
                         form.reset();
-                        if (selectLabel) {
-                            selectLabel.textContent = "Czym jesteś zainteresowany?";
-                        }
-                        if (selectInput) {
-                            selectInput.value = "";
-                        }
-                        if (done) {
-                            done.style.display = "block";
-                        }
+                        selectInterestByIndex(0, "Czego szukasz? (opcjonalnie)");
+                        showStatus("Wiadomość została wysłana! Potwierdzenie wysłałem na Twój adres e-mail.", false);
                     })
-                    .catch(function () {
-                        if (fail) {
-                            fail.style.display = "block";
-                        }
+                    .catch(function (err) {
+                        showStatus(err && err.message ? err.message : "Nie udało się wysłać wiadomości. Spróbuj ponownie.", true);
                     })
                     .finally(function () {
                         if (submitBtn) {
-                            submitBtn.disabled = false;
-                            submitBtn.textContent = originalBtnText || "Wyślij wiadomość";
+                            submitBtn.textContent = originalBtnText || "Wyślij";
                         }
+                        updateButtonState();
                     });
             });
         });
